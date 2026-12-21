@@ -1,0 +1,11 @@
+numpy==2.5.4
+scipy==1.16.2
+pandas==2.3.3
+scikit-learn==1.8.0
+lifelines==0.30.3
+patsy==1.0.2
+statsmodels==0.14.6
+threadpoolctl==3.6.0
+matplotlib==3.10.8
+Pillow==11.3.0
+PyMuPDF==1.27.1

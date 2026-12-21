@@ -1,33 +1,30 @@
-# charls-elsa-endotypes
+# Five-axis physiological profiles and cardiometabolic multimorbidity
 
-Code accompanying the cross-national prospective study of five-axis cardiometabolic-vascular-sarcopenic endotypes, four-year phenotype transitions, and incident cardiometabolic multimorbidity in CHARLS (2015-2023) and ELSA (2008-2023).
+This repository contains the analysis code for a study of baseline physiological profiles, four-year transitions and subsequent cardiometabolic multimorbidity in CHARLS and ELSA.
 
-## Structure
+## Revised analysis
 
-- `config.py`: Input and output directory paths via environment variables.
-- `run_all.py`: Sequential runner for statistical modeling and figure generation.
-- `src/01_build_charls.py`: Harmonized CHARLS Wave 1-6 data extraction and axis construction.
-- `src/02_build_elsa.py`: External validation ELSA Wave 2-10 extraction and harmonization.
-- `src/03_clustering.py`: Within-sex standardized K-means endotyping, bootstrap stability, and ELSA replication.
-- `src/04_survival_multistate.py`: Competing-risk Cox/Fine-Gray, multi-state Markov, transition, subgroup, and Wave 6 models.
-- `src/05_prediction_sensitivity.py`: Five-fold cross-validated discrimination, calibration, DCA, and sensitivity analyses.
-- `src/fig1.py` - `src/fig6.py`, `src/plot_style.py`: Vector and 600 dpi TIFF figure scripts.
+**Use [version 2.0.0](https://github.com/GZUCM-Liyu-Lin/charls-elsa-endotypes/releases/tag/v2.0.0) to reproduce the revised results.** The [standalone ZIP](https://github.com/GZUCM-Liyu-Lin/charls-elsa-endotypes/releases/download/v2.0.0/CHARLS_ELSA_revised_analysis_v2.0.0.zip) contains only the revised analysis. If you clone the whole repository, start in [`revised_analysis/`](revised_analysis/).
 
-## Setup
+1. Obtain the authorized survey files listed in [`INPUTS.md`](revised_analysis/INPUTS.md), including the linked CHARLS panel or equivalent authorized fields.
+2. Install the Python dependencies and the R `survival` package using the [setup guide](revised_analysis/README.md#running-the-analysis).
+3. Run `reproduce.py` with `--check-only` to verify the inputs. Choose a new empty output directory for the complete run. Keep all survey records and run directories outside this repository.
 
-```bash
-pip install -r requirements.txt
-```
+The revised workflow constructs an analysis sample for each outcome. It distinguishes four starting disease states and begins follow-up for paired analyses at the second assessment. It generates the estimates, tables and figures from the same cohort definitions.
 
-Set raw data locations (CHARLS archives/CSVs under `CHARLS_DIR`; ELSA `.dta` files under `ELSA_DIR`):
+### Selected reproducibility checks
 
-```bash
-export CHARLS_DIR=/path/to/charls
-export ELSA_DIR=/path/to/elsa
-export OUT_DIR=./output
-python run_all.py --figures
-```
+| Analysis | Source and output |
+| --- | --- |
+| Four-axis profiles without estimated pulse wave velocity | [`age_pressure.py`](revised_analysis/age_pressure.py) computes the two ELSA projections and an independent ELSA refit for Table S4a. The projections use the same CHARLS centers. The source of the HGI equation and sex-specific scaling differs. |
+| Earlier profile given the current profile | [`robustness.py`](revised_analysis/robustness.py) repeats the conditional test under cumulative disease-history exclusions in Table S5b. |
+| Six-year cumulative incidence | [`state_checks.R`](revised_analysis/state_checks.R) independently checks the observed estimates and the estimates standardized for the starting disease distribution in Table S12a. |
+| Blood-sample weights, profile contrasts and incremental discrimination | [`robustness.py`](revised_analysis/robustness.py) produces the comparisons in Tables S12b–d. |
 
-## Data Access
+## Original submission
 
-Raw datasets are not distributed in this repository. CHARLS data are available upon registration at https://charls.pku.edu.cn/, and ELSA data (SN 5050) are available via the UK Data Service (https://ukdataservice.ac.uk/) and Gateway to Global Aging Data (https://g2aging.org/).
+The [original submission](https://github.com/GZUCM-Liyu-Lin/charls-elsa-endotypes/tree/original-submission) is preserved for reference. The root-level `config.py`, `run_all.py`, `requirements.txt` and the `src/` directory belong to that version. They implement earlier eligibility and outcome definitions. Use the revised workflow above for current estimates.
+
+## Data access
+
+Survey records are available separately through [CHARLS](https://charls.pku.edu.cn/) and the [UK Data Service, ELSA study 5050](https://datacatalogue.ukdataservice.ac.uk/studies/study/5050). The [MIT license](LICENSE) applies to the code. The data providers set their own access and redistribution conditions.
