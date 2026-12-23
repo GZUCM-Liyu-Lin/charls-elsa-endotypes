@@ -4,13 +4,15 @@ This repository contains the analysis code for a study of baseline physiological
 
 ## Revised analysis
 
-**Use [version 2.0.0](https://github.com/GZUCM-Liyu-Lin/charls-elsa-endotypes/releases/tag/v2.0.0) to reproduce the revised results.** The [standalone ZIP](https://github.com/GZUCM-Liyu-Lin/charls-elsa-endotypes/releases/download/v2.0.0/CHARLS_ELSA_revised_analysis_v2.0.0.zip) contains only the revised analysis. If you clone the whole repository, start in [`revised_analysis/`](revised_analysis/).
+**Use [version 2.1.0](https://github.com/GZUCM-Liyu-Lin/charls-elsa-endotypes/releases/tag/v2.1.0) to reproduce the revised results.** The [standalone ZIP](https://github.com/GZUCM-Liyu-Lin/charls-elsa-endotypes/releases/download/v2.1.0/CHARLS_ELSA_revised_analysis_v2.1.0.zip) contains only the revised analysis. If you clone the whole repository, start in [`revised_analysis/`](revised_analysis/).
 
 1. Obtain the authorized survey files listed in [`INPUTS.md`](revised_analysis/INPUTS.md), including the linked CHARLS panel or equivalent authorized fields.
 2. Install the Python dependencies and the R `survival` package using the [setup guide](revised_analysis/README.md#running-the-analysis).
 3. Run `reproduce.py` with `--check-only` to verify the inputs. Choose a new empty output directory for the complete run. Keep all survey records and run directories outside this repository.
 
 The revised workflow constructs an analysis sample for each outcome. It distinguishes four starting disease states and begins follow-up for paired analyses at the second assessment. It generates the estimates, tables and figures from the same cohort definitions.
+
+Version 2.1.0 applies Benjamini–Hochberg adjustment separately to the two overall CMM tests, the six comparisons with P1 and the four exploratory direct contrasts. The [previous release](https://github.com/GZUCM-Liyu-Lin/charls-elsa-endotypes/releases/tag/v2.0.0) preserves the earlier Holm analysis.
 
 ### Selected reproducibility checks
 

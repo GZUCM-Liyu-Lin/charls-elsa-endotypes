@@ -288,7 +288,7 @@ def s3():
             else gs(co, "cmm", "G10_No")
         )
         k = 3 if i < 2 else 4
-        frac = d[f"orig_P{k}_dest_pct_to_C1_C2_C3_C4"].split("/")[k - 1]
+        frac = f"{float(d[f'orig_P{k}_dest_pct_to_C1_C2_C3_C4'].split('/')[k - 1]):.1f}"
         text(6, y, ax2, 7)
         mid(129, y, co, 7, D[idx], True)
         mid(207, y, f"{d.ari_vs_5axis:.3f}", 7)

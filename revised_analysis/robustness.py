@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 from blood_weights import fit_weighted_cox
-from model_core import holm_adjust
+from model_core import bh_adjust
 from cohort_rules import (
     COHORTS,
     START,
@@ -80,7 +80,7 @@ def association(cohort, z, weight, time, status, profile):
     covs = PRIMARY_COVARIATES[cohort]
     model_args = profile, covs, time, status, CLUSTER[cohort], START[cohort]
     out, cph, V = fit_weighted_cox(z, *model_args, None)
-    main = stats("cmm_holm").set_index("cohort").loc[cohort]
+    main = stats("cmm_bh").set_index("cohort").loc[cohort]
     assert out["n"] == len(z) == main.n
     for k in ["P2_hr", "P3_hr", "P4_hr", "P4_lo", "P4_hi"]:
         assert np.isclose(out[k], main[k], atol=1e-8, rtol=0)
@@ -353,7 +353,7 @@ def main():
         for endpoint in ["cmm", "cvd"]:
             pa.append(paired_check(cohort, endpoint))
     extra = pd.DataFrame(contrasts)
-    extra["holm4"] = holm_adjust(extra.p.to_numpy())
+    extra["q_bh4"] = bh_adjust(extra.p.to_numpy())
     write_stats(extra, "exploratory_contrasts")
     write_stats(cif, "state_standardization")
     write_stats(pd.DataFrame(wr), "same_sample_weights")

@@ -1058,7 +1058,7 @@ def s8910():
                     f"CMM, P{j} vs P1",
                     1,
                     pvals(r[f"P{j}_p_raw"], 6),
-                    pvals(r[f"P{j}_p_holm6_py"], 6),
+                    pvals(r[f"P{j}_q_bh6_py"], 6),
                 ]
             )
     for co in CO:
@@ -1092,7 +1092,7 @@ def s8910():
                 pvals(r.q_bh_p3a, 5),
             ]
         )
-    register("S9a", ["Family", "Cohort", "Question", "df", "Raw P", "Adjusted"], rows)
+    register("S9a", ["Family", "Cohort", "Question", "df", "Raw P", "BH q"], rows)
     labels = {
         "Age_Group": "Age",
         "Sex": "Sex",
@@ -1292,12 +1292,12 @@ def additional_tables():
                 pair(r.events, r.n),
                 hrf(r.hr, r.lo, r.hi),
                 f"{r.p:.5f}",
-                f"{r.holm4:.5f}",
+                f"{r.q_bh4:.5f}",
             ]
         )
     register(
         "S12c",
-        ["Cohort", "Contrast", "Events / N", "HR (95% CI)", "Raw P", "Holm P"],
+        ["Cohort", "Contrast", "Events / N", "HR (95% CI)", "Raw P", "BH q"],
         rows,
     )
     df = pd.read_csv(STATS / "routine_increment.csv")

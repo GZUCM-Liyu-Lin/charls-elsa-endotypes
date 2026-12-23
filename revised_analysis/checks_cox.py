@@ -6,7 +6,7 @@ import subprocess
 import numpy as np
 import pandas as pd
 from scipy.stats import chi2
-from cmm import fit_cox_and_robust_vcov, expand_design, holm_adjust, norm_id_charls
+from cmm import fit_cox_and_robust_vcov, expand_design, bh_adjust, norm_id_charls
 
 IND_DIR = OUT_DIR / "individual_records"
 R_OUT_TMP = IND_DIR / "r_raw_outputs"
@@ -527,7 +527,7 @@ def main():
             }
         )
     comp_df = pd.DataFrame(comp_rows)
-    holm_rows = []
+    bh_rows = []
     pairs = [
         ("Primary_RawSkip_M3", "CH_Raw_M3", "EL_Raw_M3"),
         ("Primary_RawSkip_M3Strat", "CH_Raw_M3Strat", "EL_Raw_M3Strat"),
@@ -568,39 +568,39 @@ def main():
                     re["P3_p_R"],
                     re["P4_p_R"],
                 ]
-            p2_h = holm_adjust(p2_raw)
-            p6_h = holm_adjust(p6_raw)
-            holm_rows.append(
+            p2_bh = bh_adjust(p2_raw)
+            p6_bh = bh_adjust(p6_raw)
+            bh_rows.append(
                 {
                     "family": pname,
                     "engine": eng,
                     "CH_wald3_p_raw": p2_raw[0],
-                    "CH_wald3_p_holm2": p2_h[0],
+                    "CH_wald3_q_bh2": p2_bh[0],
                     "EL_wald3_p_raw": p2_raw[1],
-                    "EL_wald3_p_holm2": p2_h[1],
-                    "CH_P2_holm6": p6_h[0],
-                    "CH_P3_holm6": p6_h[1],
-                    "CH_P4_holm6": p6_h[2],
-                    "EL_P2_holm6": p6_h[3],
-                    "EL_P3_holm6": p6_h[4],
-                    "EL_P4_holm6": p6_h[5],
-                    "both_overall_pass_005": bool(p2_h[0] < 0.05 and p2_h[1] < 0.05),
-                    "sig_set_holm6": ",".join(
+                    "EL_wald3_q_bh2": p2_bh[1],
+                    "CH_P2_bh6": p6_bh[0],
+                    "CH_P3_bh6": p6_bh[1],
+                    "CH_P4_bh6": p6_bh[2],
+                    "EL_P2_bh6": p6_bh[3],
+                    "EL_P3_bh6": p6_bh[4],
+                    "EL_P4_bh6": p6_bh[5],
+                    "both_overall_pass_005": bool(p2_bh[0] < 0.05 and p2_bh[1] < 0.05),
+                    "sig_set_bh6": ",".join(
                         [
                             lbl
                             for lbl, pv in zip(
                                 ["CH_P2", "CH_P3", "CH_P4", "EL_P2", "EL_P3", "EL_P4"],
-                                p6_h,
+                                p6_bh,
                             )
                             if pv < 0.05
                         ]
                     ),
                 }
             )
-    holm_df = pd.DataFrame(holm_rows)
+    bh_df = pd.DataFrame(bh_rows)
     comp_df.to_csv(OUT_DIR / "R2B_02a_r_vs_python_hr_vcov.csv", index=False)
     r_ties.to_csv(OUT_DIR / "R2B_02b_timefix_near_ties_audit.csv", index=False)
-    holm_df.to_csv(OUT_DIR / "R2B_02c_holm_conclusions_r_vs_python.csv", index=False)
+    bh_df.to_csv(OUT_DIR / "R2B_02c_bh_conclusions_r_vs_python.csv", index=False)
     r_zph.to_csv(OUT_DIR / "R2B_03_r_coxzph_rank_full_diagnostics.csv", index=False)
     r_remed.to_csv(
         OUT_DIR / "R2B_04_ph_remediation_strata_and_tt_controls.csv", index=False

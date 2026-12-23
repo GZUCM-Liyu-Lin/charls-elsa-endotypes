@@ -2,6 +2,10 @@
 
 This release reconstructs the revised CHARLS and ELSA cohort analyses. It uses authorized survey releases, including a prepared longitudinal CHARLS panel. The source package contains no interview records, individual predictions, manuscript or correspondence. The software license in `LICENSE` applies to code. Each cohort retains its own data access conditions.
 
+## Changes in v2.1.0
+
+Relative to v2.0.0, this release applies Benjamini–Hochberg adjustment at a 5% false discovery rate separately within three existing families. Table S9a reports the two overall CMM tests and the six comparisons against P1. Table S12c reports the four exploratory comparisons of P4 against P2 and P3. See `cmm_bh.csv` and `exploratory_contrasts.csv` in the analysis output. The adjustment changed after preliminary results were reviewed. Cohorts, models, hazard ratios, pointwise intervals and raw P values are unchanged. Figure S3C now shows retention percentages to one decimal place.
+
 ## Running the analysis
 
 Use Python 3.12 and R with the survival package. The reference installation used Windows, Python 3.12.7, R 4.6.1, survival 3.8-6 and Arial. Use short, separate directories for the code, licensed inputs and each fresh run. Keep all run directories outside a version-controlled project.
@@ -46,7 +50,7 @@ After the original testing families are evaluated, `robustness.py` reads the sam
 
 - `state_standardization.csv` gives six-year CHARLS CMM cumulative incidence by profile. Use each profile's four state-specific Aalen–Johansen estimates and the four starting-state proportions in all 8,358 clinical-model participants. Differences versus P1 are in percentage points. The 2,000 percentile bootstrap replicates sample whole communities with replacement, hold the profile assignments fixed and re-estimate the target proportions. Seed 20261221. Standardization is limited to the starting condition and is separate from sampling weights. `state_checks.R` independently verifies both sets of risks.
 - `same_sample_weights.csv` contrasts unweighted, original and capped analyses among the same positive-weight participants. `elsa_fasting_protocol.csv` compares the survey fasting flag in older participants and those with diabetes treatment. These overlapping groups are defined using core age and reported treatment.
-- `exploratory_contrasts.csv` reports P4 versus P2 and P4 versus P3 from Model 3 using its full cluster-robust covariance matrix. The four additional comparisons have their own Holm adjustment. The pointwise intervals are not simultaneous intervals. The comparisons were selected during revision and are exploratory.
+- `exploratory_contrasts.csv` reports P4 versus P2 and P4 versus P3 from Model 3 using its full cluster-robust covariance matrix. The four additional comparisons have their own Benjamini–Hochberg (BH) false discovery rate adjustment. The pointwise intervals are not simultaneous intervals. The comparisons were selected during revision and are exploratory.
 - `cumulative_profile_test.csv` repeats the three-degree-of-freedom test of prior profile conditional on current profile and clinical factors, separately within the stricter cumulative-history risk sets for CMM and CVD. The original eight-test family and its adjustment are unchanged.
 - `routine_increment.csv` uses paired differences in out-of-fold concordance for adding profiles after HbA1c, fasting glucose and BMI are already included in Model 3. The comparison differs from the common clinical reference in Table S8a.
 - `finegray_check.csv` reports a separate survival::finegray and clustered coxph check. The Python sensitivity model uses 0.5-year updates to extended risk-set weights, a floor of 0.05 for the censoring survival and a weight ratio bounded between 0.05 and 5. The R check uses event-time weighting and records results both with and without near-tie correction. The primary Cox models are unchanged.

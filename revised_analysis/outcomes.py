@@ -16,7 +16,7 @@ from model_core import (
     norm_id_charls,
     compute_vif_and_rank,
     align_4d,
-    holm_adjust,
+    bh_adjust,
 )
 
 
@@ -602,7 +602,7 @@ def main(save_only=False):
             "CritA_LiveOnly_cmm_excl_reason",
             [],
             "start4_CritA",
-            "Primary_CMM_Holm2",
+            "Primary_CMM_BH2",
             "m3_cov_rawSkip_2med_ok",
             "profile_p4",
             "communityID",
@@ -746,7 +746,7 @@ def main(save_only=False):
             "CritA_Retain_Prior_cmm_excl_reason",
             [],
             "start4_CritA_Retain_Prior",
-            "Primary_CMM_Holm2",
+            "Primary_CMM_BH2",
             "m3_cov_rawgate_2med_ok",
             "profile_m1_local_proj",
             "hh4hhid",
@@ -1745,12 +1745,12 @@ def main(save_only=False):
     ].copy()
     if len(main_results) != 2:
         raise ValueError("Expected both primary CMM models")
-    main_results["holm_overall"] = holm_adjust(main_results.wald3_p.to_numpy())
+    main_results["bh_overall"] = bh_adjust(main_results.wald3_p.to_numpy())
     cols = ["P2_p", "P3_p", "P4_p"]
-    main_results[["P2_holm", "P3_holm", "P4_holm"]] = holm_adjust(
+    main_results[["P2_bh", "P3_bh", "P4_bh"]] = bh_adjust(
         main_results[cols].to_numpy().ravel()
     ).reshape(2, 3)
-    main_results.to_csv(OUT_DIR / "cmm_holm.csv", index=False)
+    main_results.to_csv(OUT_DIR / "cmm_bh.csv", index=False)
 
 
 if __name__ == "__main__":

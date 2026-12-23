@@ -11,7 +11,7 @@ from lifelines.exceptions import StatisticalWarning
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 warnings.filterwarnings("ignore", category=StatisticalWarning)
-from model_core import norm_id_charls, holm_adjust, expand_design, grambsch_therneau_ph
+from model_core import norm_id_charls, bh_adjust, expand_design, grambsch_therneau_ph
 
 
 def fit_cox_profile_model(
@@ -884,9 +884,9 @@ def main():
         cache_key="EL_UNK",
     )
     t1_df = pd.concat(t1_blocks, ignore_index=True)
-    t1_df["p_holm_6"] = np.nan
-    t1_df["p_overall_holm_2"] = np.nan
-    holm_rows = []
+    t1_df["q_bh_6"] = np.nan
+    t1_df["q_overall_bh_2"] = np.nan
+    bh_rows = []
     pair_specs = [
         (
             "1_Primary_RawSkip_2Med",
@@ -928,20 +928,20 @@ def main():
         )
         p2_ch = float(t1_df.loc[m_ch, "p_overall_3df"].iloc[0])
         p2_el = float(t1_df.loc[m_el, "p_overall_3df"].iloc[0])
-        adj2 = holm_adjust([p2_ch, p2_el])
-        t1_df.loc[m_ch, "p_overall_holm_2"] = adj2[0]
-        t1_df.loc[m_el, "p_overall_holm_2"] = adj2[1]
+        adj2 = bh_adjust([p2_ch, p2_el])
+        t1_df.loc[m_ch, "q_overall_bh_2"] = adj2[0]
+        t1_df.loc[m_el, "q_overall_bh_2"] = adj2[1]
         idx_ch = t1_df.index[m_ch & t1_df["profile"].isin(["P2", "P3", "P4"])].tolist()
         idx_el = t1_df.index[m_el & t1_df["profile"].isin(["P2", "P3", "P4"])].tolist()
         idx6 = idx_ch + idx_el
-        adj6 = holm_adjust(t1_df.loc[idx6, "p_raw"].to_numpy())
-        t1_df.loc[idx6, "p_holm_6"] = adj6
-        for coh, mk, po, pah in [
+        adj6 = bh_adjust(t1_df.loc[idx6, "p_raw"].to_numpy())
+        t1_df.loc[idx6, "q_bh_6"] = adj6
+        for coh, mk, po, qbh in [
             ("CHARLS", m_ch, p2_ch, adj2[0]),
             ("ELSA", m_el, p2_el, adj2[1]),
         ]:
             w3 = float(t1_df.loc[mk, "wald_chi2_3df"].iloc[0])
-            holm_rows.append(
+            bh_rows.append(
                 {
                     "family": fam_lbl,
                     "test_group": "Primary_2Test_Overall_3df_Wald",
@@ -952,16 +952,16 @@ def main():
                     "ci_hi": np.nan,
                     "stat_chi2": w3,
                     "p_raw": po,
-                    "p_holm": pah,
-                    "note": "Prespecified V2.1 primary overall test (Holm across 2 cohorts)",
+                    "q_bh": qbh,
+                    "note": "Primary overall 3-df test (BH-FDR across 2 cohorts)",
                 }
             )
-        for ix, pah6 in zip(idx6, adj6):
+        for ix, qbh6 in zip(idx6, adj6):
             r = t1_df.loc[ix]
-            holm_rows.append(
+            bh_rows.append(
                 {
                     "family": fam_lbl,
-                    "test_group": "Secondary_6Test_Pairwise_vs_P1",
+                    "test_group": "Primary_6Test_Pairwise_vs_P1",
                     "cohort": r["cohort"],
                     "contrast": f"{r['profile']} vs P1",
                     "hr": r["hr"],
@@ -969,8 +969,8 @@ def main():
                     "ci_hi": r["ci_hi"],
                     "stat_chi2": np.nan,
                     "p_raw": r["p_raw"],
-                    "p_holm": pah6,
-                    "note": "Holm across 6 pairwise vs-P1 contrasts (3 per cohort)",
+                    "q_bh": qbh6,
+                    "note": "BH-FDR across 6 pairwise vs-P1 contrasts (3 per cohort)",
                 }
             )
     for fam_lbl, coh, ck, df_chk, pcol, covs, tc, sc, clc, s4c in [
@@ -1028,7 +1028,7 @@ def main():
             cph_p1, v_rob_p1, res_p1, df_chk, pcol, covs, tc, sc, clc, s4c
         )
         for c_item in p2_cons:
-            holm_rows.append(
+            bh_rows.append(
                 {
                     "family": fam_lbl,
                     "test_group": "Supplement_P2_LargestGroup_LinearContrast",
@@ -1039,7 +1039,7 @@ def main():
                     "ci_hi": c_item["ci_hi"],
                     "stat_chi2": np.nan,
                     "p_raw": c_item["p_raw"],
-                    "p_holm": np.nan,
+                    "q_bh": np.nan,
                     "note": "Exact linear contrast from SAME primary M3 covariance matrix (display re-expression only, NOT independent robustness)",
                 }
             )
@@ -1048,9 +1048,9 @@ def main():
         index=False,
         encoding="utf-8-sig",
     )
-    t2_df = pd.DataFrame(holm_rows)
+    t2_df = pd.DataFrame(bh_rows)
     t2_df.to_csv(
-        OUT_DIR / "T2B_02_cmm_p2_ref_contrast_and_holm_family.csv",
+        OUT_DIR / "T2B_02_cmm_p2_ref_contrast_and_bh_family.csv",
         index=False,
         encoding="utf-8-sig",
     )

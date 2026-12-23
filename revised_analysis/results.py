@@ -23,7 +23,7 @@ MAP = {
     "d02a": "prediction_concordance",
     "d02b": "prediction_calibration",
     "d02c": "prediction_bins",
-    "cSYNC_01": "cmm_holm",
+    "cSYNC_01": "cmm_bh",
     "cR11_02b": "blood_weights",
 }
 CO = ["CHARLS", "ELSA"]
@@ -43,9 +43,9 @@ def tab(k):
             if k == "cSYNC_01":
                 data = data.rename(
                     columns={
-                        "holm_overall": "family_adj_p_or_q",
+                        "bh_overall": "family_adj_p_or_q",
                         "wald3_p": "wald3_p_raw",
-                        **{f"P{i}_holm": f"P{i}_p_holm6_py" for i in range(2, 5)},
+                        **{f"P{i}_bh": f"P{i}_q_bh6_py" for i in range(2, 5)},
                         **{f"P{i}_p": f"P{i}_p_raw" for i in range(2, 5)},
                     }
                 )

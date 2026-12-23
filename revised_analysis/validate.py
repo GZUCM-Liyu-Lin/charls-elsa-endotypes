@@ -46,12 +46,15 @@ def validate(out):
     for j, c in enumerate(["CHARLS", "ELSA"]):
         check("bootstrap", dict(cohort=c), dict(ari_median=([0.889, 0.854][j], 3)))
         check(
-            "cmm_holm",
+            "cmm_bh",
             dict(cohort=c),
             dict(
                 n=([8358, 2551][j], 0),
                 events=([798, 184][j], 0),
-                P4_holm=([0.0208, 0.0041][j], 4),
+                bh_overall=([0.0034, 0.0005][j], 4),
+                P2_bh=([0.0025, 0.0368][j], 4),
+                P3_bh=([0.0756, 0.5124][j], 4),
+                P4_bh=([0.0104, 0.0025][j], 4),
                 **hr(*[(1.48, 1.13, 1.96), (2.55, 1.47, 4.42)][j]),
             ),
         )

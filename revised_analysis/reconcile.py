@@ -356,18 +356,18 @@ def main():
                 events_all_W5_W6=int(df.ev_ep.sum()),
             )
         )
-    c = pd.read_csv(STATS / "cmm_holm.csv")
+    c = pd.read_csv(STATS / "cmm_bh.csv")
     check(
-        "Two overall tests Holm",
+        "Two overall tests BH",
         len(c) == 2
-        and same_num(c.holm_overall, multipletests(c.wald3_p, method="holm")[1]),
+        and same_num(c.bh_overall, multipletests(c.wald3_p, method="fdr_bh")[1]),
     )
     check(
-        "Six contrasts Holm",
+        "Six contrasts BH",
         same_num(
-            c[["P2_holm", "P3_holm", "P4_holm"]].to_numpy().ravel(),
+            c[["P2_bh", "P3_bh", "P4_bh"]].to_numpy().ravel(),
             multipletests(
-                c[["P2_p", "P3_p", "P4_p"]].to_numpy().ravel(), method="holm"
+                c[["P2_p", "P3_p", "P4_p"]].to_numpy().ravel(), method="fdr_bh"
             )[1],
         ),
     )

@@ -76,6 +76,26 @@ def holm_adjust(pvals):
     return adj
 
 
+def bh_adjust(pvals):
+    arr = np.asarray(pvals, dtype=float)
+    adj = np.full(len(arr), np.nan, dtype=float)
+    ok = np.isfinite(arr)
+    idx = np.where(ok)[0]
+    m = len(idx)
+    if m == 0:
+        return adj
+    order = np.argsort(arr[idx], kind="mergesort")
+    ranked = arr[idx[order]]
+    q_ord = np.empty(m, dtype=float)
+    running_min = 1.0
+    for rank in range(m - 1, -1, -1):
+        val = min(1.0, ranked[rank] * m / (rank + 1))
+        running_min = min(running_min, val)
+        q_ord[rank] = running_min
+    adj[idx[order]] = q_ord
+    return adj
+
+
 def expand_design(
     df,
     prof_col,

@@ -1,6 +1,7 @@
 from pathlib import Path
 import sys, fitz, re, csv, collections, itertools, math
 import numpy as np
+import pandas as pd
 import os, json
 from PIL import Image
 
@@ -234,11 +235,14 @@ for i, r in enumerate(pd.read_csv(stats / "state_standardization.csv").itertuple
             ),
         )
         present(10, row[4])
-for i, r in enumerate(pd.read_csv(stats / "exploratory_contrasts.csv").itertuples()):
+ec_df = pd.read_csv(stats / "exploratory_contrasts.csv")
+from statsmodels.stats.multitest import multipletests as _mt
+assert np.allclose(ec_df.q_bh4.to_numpy(), _mt(ec_df.p.to_numpy(), method="fdr_bh")[1], atol=1e-12)
+for i, r in enumerate(ec_df.itertuples()):
     row = rows("S12c")[i]
     matches(row[1], r.contrast)
     matches(row[3], fmt(r.hr, r.lo, r.hi))
-    matches(row[5], f"{r.holm4:.5f}")
+    matches(row[5], f"{r.q_bh4:.5f}")
 for i, r in enumerate(pd.read_csv(stats / "routine_increment.csv").itertuples()):
     row = rows("S12d")[i]
     matches(row[2], f"{r.c_routine:.4f}")
