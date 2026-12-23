@@ -2,9 +2,9 @@
 
 This release reconstructs the revised CHARLS and ELSA cohort analyses. It uses authorized survey releases, including a prepared longitudinal CHARLS panel. The source package contains no interview records, individual predictions, manuscript or correspondence. The software license in `LICENSE` applies to code. Each cohort retains its own data access conditions.
 
-## Changes in v2.1.0
+## Multiplicity adjustment in v2.0.0
 
-Relative to v2.0.0, this release applies Benjamini–Hochberg adjustment at a 5% false discovery rate separately within three existing families. Table S9a reports the two overall CMM tests and the six comparisons against P1. Table S12c reports the four exploratory comparisons of P4 against P2 and P3. See `cmm_bh.csv` and `exploratory_contrasts.csv` in the analysis output. The adjustment changed after preliminary results were reviewed. Cohorts, models, hazard ratios, pointwise intervals and raw P values are unchanged. Figure S3C now shows retention percentages to one decimal place.
+The updated analysis applies Benjamini–Hochberg adjustment at a 5% false discovery rate separately within three existing families. Table S9a reports the two overall CMM tests and the six comparisons against P1. Table S12c reports the four exploratory comparisons of P4 against P2 and P3. See `cmm_bh.csv` and `exploratory_contrasts.csv` in the analysis output. The adjustment changed after preliminary results were reviewed. Cohorts, models, hazard ratios, pointwise intervals and raw P values are unchanged. Figure S3C now shows retention percentages to one decimal place.
 
 ## Running the analysis
 
