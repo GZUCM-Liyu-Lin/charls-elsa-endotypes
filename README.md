@@ -10,6 +10,8 @@ This repository contains the analysis code for a study of baseline physiological
 2. Install the Python dependencies and the R `survival` package using the [setup guide](revised_analysis/README.md#running-the-analysis).
 3. Run `reproduce.py` with `--check-only` to verify the inputs. Choose a new empty output directory for the complete run. Keep all survey records and run directories outside this repository.
 
+The standard run exports Table S12b with P2, P3 and P4 versus P1 for the same positive-weight participants under all three weighting specifications. Figures 6E and S1C display the P4 contrast.
+
 The revised workflow constructs an analysis sample for each outcome. It distinguishes four starting disease states and begins follow-up for paired analyses at the second assessment. It generates the estimates, tables and figures from the same cohort definitions.
 
 Version 2.0.0 applies Benjamini–Hochberg adjustment separately to the two overall CMM tests, the six comparisons with P1 and the four exploratory direct contrasts. The [earlier analysis](https://github.com/GZUCM-Liyu-Lin/charls-elsa-endotypes/tree/ac096de25e0b828f0ecef64e338bdc622c953348/revised_analysis) is preserved in the commit history.

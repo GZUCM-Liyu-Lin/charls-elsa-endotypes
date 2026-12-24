@@ -104,6 +104,14 @@ def association(cohort, z, weight, time, status, profile):
     a = fit_weighted_cox(s, *model_args, None)[0]
     v = s[weight].to_numpy()
     high = np.sort(v)[-int(np.ceil(len(v) / 100)) :].sum() / v.sum()
+
+    def contrasts_vs_p1(result):
+        return {
+            f"{group}_{field}": result[f"{group}_{field}"]
+            for group in ("P2", "P3", "P4")
+            for field in ("hr", "lo", "hi")
+        }
+
     rows = [
         dict(
             cohort=cohort,
@@ -114,6 +122,7 @@ def association(cohort, z, weight, time, status, profile):
             hr=a["P4_hr"],
             lo=a["P4_lo"],
             hi=a["P4_hi"],
+            **contrasts_vs_p1(a),
             top_one_pct_share=np.nan,
         )
     ]
@@ -133,6 +142,7 @@ def association(cohort, z, weight, time, status, profile):
                 hr=q.P4_hr,
                 lo=q.P4_lo,
                 hi=q.P4_hi,
+                **contrasts_vs_p1(q),
                 top_one_pct_share=high if tag == "original" else np.nan,
             )
         )

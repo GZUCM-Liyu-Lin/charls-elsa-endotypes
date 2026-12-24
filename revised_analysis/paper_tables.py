@@ -1266,20 +1266,21 @@ def additional_tables():
     }
     for co in CO:
         g = wt[wt.cohort.eq(co)]
-        assert len(g) == 3
-        for i, r in enumerate(g.itertuples()):
+        assert g.method.tolist() == list(labs)
+        assert g.n.nunique() == g.events.nunique() == 1
+        for i, (_, r) in enumerate(g.iterrows()):
             rows.append(
                 [
                     co if not i else "",
                     labs[r.method],
                     pair(r.events, r.n),
                     f"{r.ess:,.0f}",
-                    hrf(r.hr, r.lo, r.hi),
+                    *[ci(r, j) for j in (2, 3, 4)],
                 ]
             )
     register(
         "S12b",
-        ["Cohort", "Weighting", "Events / N", "Effective N", "P4 vs P1, HR (95% CI)"],
+        ["Cohort", "Weighting", "Events / N", "Effective N", "P2 vs P1", "P3 vs P1", "P4 vs P1"],
         rows,
     )
     df = pd.read_csv(STATS / "exploratory_contrasts.csv")

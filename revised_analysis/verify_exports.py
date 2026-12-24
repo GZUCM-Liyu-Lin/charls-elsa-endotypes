@@ -205,10 +205,30 @@ for j, co in enumerate(CO):
             val = fmt(*hr(f.iloc[0], "P4"))
             matches(val, rows(ref)[j * size + i][-1])
             present(9, val)
+with (A / "Table_S12b.csv").open(encoding="utf-8-sig", newline="") as f:
+    header, *weight_rows = csv.reader(f)
+assert header == ["Cohort", "Weighting", "Events / N", "Effective N", "P2 vs P1", "P3 vs P1", "P4 vs P1"]
+assert len(weight_rows) == 6
+weights = pd.read_csv(stats / "same_sample_weights.csv").set_index(["cohort", "method"], verify_integrity=True)
+weight_methods = [
+    ("eligible_unweighted", "Unweighted"),
+    ("original", "Blood weights"),
+    ("capped", "Capped weights"),
+]
 for j, co in enumerate(CO):
     subset = sub("sensitivity", cohort=co).iloc[5:8]
+    assert len(subset) == 3
     for i, r in enumerate(subset.itertuples()):
-        v = rows("S12b")[j * 3 + i]
+        v = weight_rows[j * 3 + i]
+        method, label = weight_methods[i]
+        source = weights.loc[(co, method)]
+        assert len(v) == 7
+        matches(v[0], co if not i else "")
+        matches(v[1], label)
+        matches(v[2], f"{source.events:,.0f} / {source.n:,.0f}")
+        matches(v[3], f"{source.ess:,.0f}")
+        for col, profile in enumerate(("P2", "P3", "P4"), 4):
+            matches(v[col], fmt(*hr(source, profile)))
         matches(f"{r.events:,}/{r.n:,}", v[2])
         matches(fmt(r.P4_hr, r.P4_lo, r.P4_hi), v[-1])
         present(6, v[-1])
